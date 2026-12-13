@@ -25,6 +25,7 @@ Universal Agent Diff: an interactive diff view VS Code extension for reviewing A
 - Reject all on agent-created file deletes it.
 - New agent-created files get Accept / Reject / Delete; Reject empties the file, Delete removes it.
 - Agent file deletions are reviewable: listed as "deleted"; Accept keeps it deleted, Reject restores it.
+- Cmd+Down / Cmd+Up: next / previous change, only in a file with pending changes.
 - Next / Previous Pending Change commands (Command Palette).
 - Pending reviews persist across restarts; storage purged when empty.
 - Local debug log (Output → Universal Agent Diff), off by default (Debug log level): file paths and review decisions only, never contents; never leaves the machine. Disclosed in README.

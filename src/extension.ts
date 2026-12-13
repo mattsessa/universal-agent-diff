@@ -818,6 +818,15 @@ class ReviewOverlay implements vscode.CodeLensProvider, vscode.Disposable {
       this.decorate(editor);
     }
     this._onDidChangeCodeLenses.fire();
+    // Turns on the Cmd+Up / Cmd+Down keybindings (package.json) while the
+    // active file has pending changes.
+    const active = vscode.window.activeTextEditor;
+    const hasChanges = !!active && (this.review(active.document)?.hunks.length ?? 0) > 0;
+    void vscode.commands.executeCommand(
+      'setContext',
+      'interactiveDiff.activeFileHasChanges',
+      hasChanges,
+    );
   }
 
   private clearInsets(editor: vscode.TextEditor): void {
@@ -1468,20 +1477,6 @@ export async function activate(context: vscode.ExtensionContext) {
   };
 
   /**
-   * After a change is accepted or rejected, go to the next pending change in
-   * the same file: the first one starting at or after `boundary` (the line just
-   * past the handled change), wrapping around. If the file has none left, stay
-   * put: moving on to another file is left to Next Pending Change.
-   */
-  const jumpToNext = async (doc: vscode.TextDocument, boundary: number) => {
-    const hunks = overlay.review(doc)?.hunks ?? [];
-    if (hunks.length > 0) {
-      const next = hunks.find((h) => h.newStart >= boundary) ?? hunks[0];
-      await showLine(doc.uri, hunkLine(doc, next));
-    }
-  };
-
-  /**
    * A repo may have appeared or gone away on disk (git init, clone, a repo
    * folder deleted): if so, re-scan the workspace for repos. Created: a `.git`,
    * or a folder containing one (a clone may only report the folder). Deleted:
@@ -1636,6 +1631,7 @@ export async function activate(context: vscode.ExtensionContext) {
     ),
     vscode.languages.registerCodeLensProvider({ scheme: 'file' }, overlay),
     vscode.window.onDidChangeVisibleTextEditors(() => overlay.refresh()),
+    vscode.window.onDidChangeActiveTextEditor(() => overlay.refresh()),
     vscode.workspace.onDidOpenTextDocument(onOpen),
     vscode.workspace.onDidChangeTextDocument(onChange),
     vscode.workspace.onDidSaveTextDocument((doc) => {
@@ -1666,7 +1662,6 @@ export async function activate(context: vscode.ExtensionContext) {
           review.state.setSnapshot(review.rel, applyHunk(review.snapshot, hunk));
           clearIfDone(doc);
           overlay.refresh();
-          await jumpToNext(doc, hunk.newStart + hunk.newLines.length);
           return;
         }
         overlay.refresh();
@@ -1691,7 +1686,6 @@ export async function activate(context: vscode.ExtensionContext) {
           await doc.save();
           clearIfDone(doc);
           overlay.refresh();
-          await jumpToNext(doc, hunk.newStart + hunk.oldLines.length);
           return;
         }
         overlay.refresh();

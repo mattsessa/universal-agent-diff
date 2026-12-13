@@ -95,6 +95,20 @@
         "icon": "$(discard)"
       }
     ],
+    "keybindings": [
+      {
+        "command": "interactiveDiff.nextChange",
+        "key": "ctrl+down",
+        "mac": "cmd+down",
+        "when": "editorTextFocus && interactiveDiff.activeFileHasChanges"
+      },
+      {
+        "command": "interactiveDiff.prevChange",
+        "key": "ctrl+up",
+        "mac": "cmd+up",
+        "when": "editorTextFocus && interactiveDiff.activeFileHasChanges"
+      }
+    ],
     "menus": {
       "commandPalette": [
         {

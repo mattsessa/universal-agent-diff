@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0
+
+### Changed
+
+- **Accept / Reject no longer move the cursor.** The cursor used to jump to the next change after each Accept or Reject. It now stays where it is.
+
+### Added
+
+- **⌘↓ / ⌘↑ (Ctrl+↓ / Ctrl+↑ on Windows and Linux) go to the next / previous change.** They only do this in a file with pending changes, and they search from the cursor, wrapping around. Everywhere else they keep their usual meaning.
+
 ## 1.3.1
 
 ### Fixed

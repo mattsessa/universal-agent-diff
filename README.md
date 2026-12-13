@@ -3,7 +3,7 @@
 Review any AI agent's file changes right in the editor, line by line. Works with any agent that writes files to disk: Claude Code, Codex, Copilot, Cursor, Antigravity, scripts, anything.
 
 - Added lines show green; deleted lines show as red blocks.
-- **Accept** or **Reject** each change inline; the cursor jumps to the next one.
+- **Accept** or **Reject** each change inline; **⌘↓ / ⌘↑** move between pending changes.
 - New files get **Delete**; deleted files can be restored.
 - Orange scrollbar marks show where the changes are.
 - A side panel lists every file with pending changes.
@@ -67,11 +67,11 @@ Let your agent work. Every file it changes, creates or deletes shows up for revi
 
 > **Tell your agent to write files directly to disk.** Changes made through VS Code itself (editing open files, renaming or deleting in VS Code) count as yours and aren't reviewed.
 
-- **Accept / Reject** appear above each change. Accept keeps it; Reject puts back what was there before. Either one jumps to the next change in the file; after a file's last change you stay put (use **Next Pending Change** to move on).
+- **Accept / Reject** appear above each change. Accept keeps it; Reject puts back what was there before. The cursor stays where it is.
 - **New files** also get **Delete**: Reject empties the file, Delete removes it.
 - **Deleted files** appear in the side panel marked _deleted_. Click one to see what was removed, then use ✓ (keep deleted) or ↺ (restore) in the editor's top-right toolbar.
 - **Side panel**: the _Universal Agent Diff_ icon in the Activity Bar lists files with pending changes. Hover a file for **Accept all** / **Reject all**.
-- **Navigate**: Command Palette → **Next Pending Change** / **Previous Pending Change** (bind them to keys if you like).
+- **Navigate**: in a file with pending changes, **⌘↓ / ⌘↑** (Ctrl+↓ / Ctrl+↑ on Windows and Linux) go to the next / previous change from the cursor, wrapping around. In other files those keys work as usual. To move between files, use Command Palette → **Next Pending Change** / **Previous Pending Change**.
 - **Your own edits** made while a file is under review become part of that review. Edits to files with nothing pending are ignored.
 - **Reviews survive restarts.**
 - **Ignored files** (anything in `.gitignore`) aren't reviewed, except **env files**, which are always reviewed because agents often edit them and they hold secrets: `.env`, `.env.*` (e.g. `.env.local`, `.env.sandbox`, `.env.production`), `*.env` (e.g. `prod.env`), and `.envrc` (direnv). Their contents stay on your computer like everything else.

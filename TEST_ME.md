@@ -115,6 +115,7 @@ Agent: in `renamed.txt` next to this file, change `hello` to `goodbye`.
 ## Also try
 
 - Side panel: the Universal Agent Diff icon lists every file with pending changes. Hover a file for Accept all / Reject all.
+- In a file with several pending changes, press ⌘↓ / ⌘↑ (Ctrl+↓ / Ctrl+↑ on Windows and Linux): the cursor moves to the next / previous change, wrapping around. Accept / Reject leave the cursor where it is. Once the file has no pending changes, ⌘↓ / ⌘↑ go to the end / start of the file again.
 - Command Palette: Next Pending Change / Previous Pending Change.
 - Restart VS Code with a change pending: it's still there.
 - Rename or drag a folder in the Explorer: nothing in it shows up for review (open a file in it afterwards to check), and pending changes inside move with it.
