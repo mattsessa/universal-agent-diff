@@ -93,6 +93,11 @@
         "title": "Reject Deletion (Restore File)",
         "category": "Universal Agent Diff",
         "icon": "$(discard)"
+      },
+      {
+        "command": "interactiveDiff.resetReviews",
+        "title": "Reset Reviews",
+        "category": "Universal Agent Diff"
       }
     ],
     "keybindings": [

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+### Added
+
+- **Reset Reviews command.** Run **Universal Agent Diff: Reset Reviews** from the Command Palette to clear every pending review in the current window at once: every repo it reviews, including nested ones. Other windows aren't affected. Your files aren't changed: their current content becomes the new starting point, as if you'd just opened the workspace. Useful when a large change, or one you undid, leaves a long list of stale reviews.
+
 ## 1.4.0
 
 ### Changed

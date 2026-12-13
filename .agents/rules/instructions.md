@@ -28,6 +28,7 @@ Universal Agent Diff: an interactive diff view VS Code extension for reviewing A
 - Cmd+Down / Cmd+Up: next / previous change, only in a file with pending changes.
 - Next / Previous Pending Change commands (Command Palette).
 - Pending reviews persist across restarts; storage purged when empty.
+- Reset Reviews command (Command Palette): drops all pending reviews in the current window's workspace (every repo in it, nested included; memory and storage; other windows untouched) and takes current disk content as the new baseline; files untouched, no reload.
 - Local debug log (Output → Universal Agent Diff), off by default (Debug log level): file paths and review decisions only, never contents; never leaves the machine. Disclosed in README.
 
 ## Notes

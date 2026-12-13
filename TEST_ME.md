@@ -118,6 +118,7 @@ Agent: in `renamed.txt` next to this file, change `hello` to `goodbye`.
 - In a file with several pending changes, press ⌘↓ / ⌘↑ (Ctrl+↓ / Ctrl+↑ on Windows and Linux): the cursor moves to the next / previous change, wrapping around. Accept / Reject leave the cursor where it is. Once the file has no pending changes, ⌘↓ / ⌘↑ go to the end / start of the file again.
 - Command Palette: Next Pending Change / Previous Pending Change.
 - Restart VS Code with a change pending: it's still there.
+- Reset: with a few changes pending, Command Palette → Reset Reviews → Reset. The side panel empties right away and your files stay as they are. Have your agent change one of those files again: only the new change shows up.
 - Rename or drag a folder in the Explorer: nothing in it shows up for review (open a file in it afterwards to check), and pending changes inside move with it.
 - Multi-root workspace: File → Add Folder to Workspace… with a second Git repo, then have your agent change a file in each repo. Both show up in the side panel, labeled with their repo.
 - Nested repo: open a folder that contains another Git repo inside it, and have your agent change a file in the inner repo. It shows up labeled with the inner repo's name.

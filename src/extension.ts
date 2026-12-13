@@ -305,31 +305,7 @@ class ReviewState implements vscode.Disposable {
 
   /** Record the working tree as it is at startup, and restore saved snapshots. */
   async init(): Promise<void> {
-    const tmpIndex = path.join(tmpdir(), `interactive-diff-index-${process.pid}-${Date.now()}`);
-    try {
-      const env = { ...process.env, GIT_INDEX_FILE: tmpIndex };
-      await git(this.repoRoot, ['add', '-A'], env);
-      this.startTree = (await git(this.repoRoot, ['write-tree'], env)).trim();
-      const list = await git(this.repoRoot, ['ls-tree', '-r', '--name-only', '-z', this.startTree]);
-      this.startPaths = new Set(list.split('\0').filter(Boolean));
-    } finally {
-      await rm(tmpIndex, { force: true });
-    }
-    this.indexLock = path.resolve(
-      this.repoRoot,
-      (await git(this.repoRoot, ['rev-parse', '--git-path', 'index.lock'])).trim(),
-    );
-
-    // Env files are usually .gitignored, so the startup tree doesn't have
-    // them. Remember their startup content directly so changes are tracked
-    // (without it, an agent's first edit would look like a brand-new file).
-    for (const uri of await vscode.workspace.findFiles(ENV_FILES_GLOB, '**/node_modules/**')) {
-      const rel = this.relPathOf(uri);
-      const text = await readFile(uri.fsPath, 'utf8').catch(() => null);
-      if (rel !== undefined && isEnvFile(rel) && text !== null && !text.includes('\0')) {
-        this.lastSeen.set(rel, text);
-      }
-    }
+    await this.recordStartup();
 
     // Restore saved snapshots for this repo, dropping any that no longer apply
     // (file deleted, now .gitignored, or it already matches its snapshot).
@@ -362,6 +338,56 @@ class ReviewState implements vscode.Disposable {
       await this.storage.update(STORAGE_KEY, undefined);
     }
     this.ready = true;
+  }
+
+  /**
+   * Drop every pending review (saved ones too) and take the files as they are
+   * now as the new starting point. Files on disk are not changed.
+   */
+  async reset(): Promise<void> {
+    this.ready = false;
+    this.snapshots.clear();
+    this.deleted.clear();
+    this.lastSeen.clear();
+    this.renamedFrom.clear();
+    this.ignored.clear();
+    try {
+      await this.recordStartup();
+    } finally {
+      this.ready = true;
+    }
+    debug(`reset "${this.name}": startup tree now has ${this.startPaths.size} files`);
+    await this.persist();
+    this._onDidChangeSnapshots.fire();
+  }
+
+  /** Record the working tree as it is now: the content changes are reviewed against. */
+  private async recordStartup(): Promise<void> {
+    const tmpIndex = path.join(tmpdir(), `interactive-diff-index-${process.pid}-${Date.now()}`);
+    try {
+      const env = { ...process.env, GIT_INDEX_FILE: tmpIndex };
+      await git(this.repoRoot, ['add', '-A'], env);
+      this.startTree = (await git(this.repoRoot, ['write-tree'], env)).trim();
+      const list = await git(this.repoRoot, ['ls-tree', '-r', '--name-only', '-z', this.startTree]);
+      this.startPaths = new Set(list.split('\0').filter(Boolean));
+    } finally {
+      await rm(tmpIndex, { force: true });
+    }
+    this.indexLock = path.resolve(
+      this.repoRoot,
+      (await git(this.repoRoot, ['rev-parse', '--git-path', 'index.lock'])).trim(),
+    );
+
+    // Env files are usually .gitignored, so the startup tree doesn't have
+    // them. Remember their startup content directly so changes are tracked
+    // (without it, an agent's first edit would look like a brand-new file).
+    for (const uri of await vscode.workspace.findFiles(ENV_FILES_GLOB, '**/node_modules/**')) {
+      const rel = this.relPathOf(uri);
+      const text = await readFile(uri.fsPath, 'utf8').catch(() => null);
+      if (rel !== undefined && isEnvFile(rel) && text !== null && !text.includes('\0')) {
+        this.lastSeen.set(rel, text);
+      }
+    }
   }
 
   getSnapshot(rel: string): string | undefined {
@@ -1594,6 +1620,40 @@ export async function activate(context: vscode.ExtensionContext) {
       overlay.refresh();
     }));
 
+  /**
+   * Drop every pending review in every repo, including ones saved for repos
+   * that aren't open, and start over from the files as they are now. Files on
+   * disk are not changed.
+   */
+  const resetReviews = async () => {
+    const count = repos.pendingFiles().length;
+    const choice = await vscode.window.showWarningMessage(
+      'Reset all reviews?',
+      {
+        modal: true,
+        detail:
+          `${count} pending ${count === 1 ? 'file' : 'files'} will be dropped from review. ` +
+          'Files on disk are not changed; their current content becomes the new starting point.',
+      },
+      'Reset',
+    );
+    if (choice !== 'Reset') {
+      return;
+    }
+    debug(`reset reviews: dropping ${count} pending file(s)`);
+    await syncing;
+    for (const state of repos.all()) {
+      await state.reset();
+    }
+    for (const key of context.workspaceState.keys()) {
+      if (key === STORAGE_KEY || key.startsWith(`${STORAGE_KEY}:`)) {
+        await context.workspaceState.update(key, undefined);
+      }
+    }
+    updatePanel();
+    overlay.refresh();
+  };
+
   context.subscriptions.push(
     overlay,
     pending,
@@ -1651,6 +1711,7 @@ export async function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand('interactiveDiff.openPending', openPending),
     vscode.commands.registerCommand('interactiveDiff.acceptFile', acceptFile),
     vscode.commands.registerCommand('interactiveDiff.rejectFile', rejectFile),
+    vscode.commands.registerCommand('interactiveDiff.resetReviews', resetReviews),
 
     vscode.commands.registerCommand(
       'interactiveDiff.acceptHunk',
